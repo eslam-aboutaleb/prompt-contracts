@@ -127,9 +127,7 @@ from prompt_contracts import PromptRegistry
 
 # Resolve this relative to your application file, not the process working directory.
 PROMPTS = Path(__file__).resolve().parent / "prompts"
-registry = PromptRegistry.from_directory(
-    PROMPTS, lock_file="contracts.lock.json"
-).freeze()
+registry = PromptRegistry.from_directory(PROMPTS, lock_file="contracts.lock.json").freeze()
 contract = registry.get("career.application-answer@1.0.0")
 
 
@@ -138,10 +136,12 @@ def draft_answer(
     verified_facts: str,
     complete: Callable[[list[dict[str, str]]], str],
 ) -> Any:
-    rendered = contract.render({
-        "question": question,
-        "verified_facts": verified_facts,
-    })
+    rendered = contract.render(
+        {
+            "question": question,
+            "verified_facts": verified_facts,
+        }
+    )
     response_text = complete(rendered.to_messages_list())
     return contract.validate_output(response_text)
 ```
@@ -153,10 +153,12 @@ The returned value is a validated dictionary with `answer`, `evidence_ids`, and 
 To exercise the files without an API key, render and validate a known response:
 
 ```python
-rendered = contract.render({
-    "question": "Describe your database experience.",
-    "verified_facts": "fact-1: Maintained PostgreSQL migrations.",
-})
+rendered = contract.render(
+    {
+        "question": "Describe your database experience.",
+        "verified_facts": "fact-1: Maintained PostgreSQL migrations.",
+    }
+)
 print(rendered.to_messages_list())
 result = contract.validate_output(
     '{"answer":"I maintained PostgreSQL migrations.",'

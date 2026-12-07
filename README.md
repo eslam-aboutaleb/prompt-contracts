@@ -33,9 +33,7 @@ Load the contract once at application startup:
 from pathlib import Path
 from prompt_contracts import PromptRegistry
 
-registry = PromptRegistry.from_directory(
-    Path("prompts"), lock_file="contracts.lock.json"
-).freeze()
+registry = PromptRegistry.from_directory(Path("prompts"), lock_file="contracts.lock.json").freeze()
 contract = registry.get("career.application-answer@1.0.0")
 ```
 
@@ -51,10 +49,12 @@ def draft_answer(
     verified_facts: str,
     complete: Callable[[list[dict[str, str]]], str],
 ) -> Any:
-    rendered = contract.render({
-        "question": question,
-        "verified_facts": verified_facts,
-    })
+    rendered = contract.render(
+        {
+            "question": question,
+            "verified_facts": verified_facts,
+        }
+    )
     raw_json = complete(rendered.to_messages_list())
     return contract.validate_output(raw_json)
 ```
